@@ -21,3 +21,7 @@ and (at the end) every built-in check of every report in the Report Suite.
 Run: serve the folder (python3 -m http.server 8765) then `node tests/<name>.js`.
 - profiles-suite.js (v102): My Profile / User Profiles saves, cloud-refusal fallback, hidden menu sections, start screen, rules text.
 - sentinel-pro-suite.js (v103): agent forecast, watchers, Ask, profile filtering and Daily Briefing, checked against independent maths on the full November data.
+
+## v104 additions
+- account-menu-suite.js: the round account button/menu (open, Esc, outside click, Alt+M/P/A), appearance + text size, My Profile save with cloud-refusal fallback, hidden menu sections, owner User Profiles (edit, hide sections, CSV), idle sign-out, agent sound, rules text.
+- sentinel-brain-suite.js: runs the full November cycle, then checks the Business Health score, why-explainer, smart Ask (periods, names, follow-ups, compare, top-N) against independent ledger maths, and plants an unusual expense, a price spike, a loss-making article, cost drift and a heavy discount that the agent must catch.

@@ -13,7 +13,7 @@ const out = []; const T = (n, ok, i) => out.push((ok ? 'PASS ' : 'FAIL ') + n + 
     /* new deployment: txn.js changes on the server */
     fs.writeFileSync('js/modules/txn.js', txnSrc + '\nwindow.__MARK = "NEW-DEPLOY";\n');
     await p.reload(); await p.waitForTimeout(1500);
-    T('U2 changed file on the server is used on the very next load (not a stale copy)', (await p.evaluate(() => window.__MARK)) === 'NEW-DEPLOY');
+    T('U2 changed file on the server is used on the very next load (not a stale copy)', (await p.evaluate(() => window.__MARK)) === 'NEW-DEPLOY', String(await p.evaluate(() => window.__MARK)));
     fs.writeFileSync('js/modules/txn.js', txnSrc);
     /* server moves to a newer version while this browser still runs the old files */
     fs.writeFileSync('sw.js', swSrc.replace(/lanka-erp-v\d+/g, 'lanka-erp-v999'));
