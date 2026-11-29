@@ -19,3 +19,5 @@ and (at the end) every built-in check of every report in the Report Suite.
   the CSV, the sidebar and the classic screens.
 - fix-suite.js, opening-balances.js, failure-injection.js, full-month-cycle.js: from the v98 audit.
 Run: serve the folder (python3 -m http.server 8765) then `node tests/<name>.js`.
+- profiles-suite.js (v102): My Profile / User Profiles saves, cloud-refusal fallback, hidden menu sections, start screen, rules text.
+- sentinel-pro-suite.js (v103): agent forecast, watchers, Ask, profile filtering and Daily Briefing, checked against independent maths on the full November data.
