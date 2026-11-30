@@ -6,7 +6,7 @@ const out = []; const T = (n, ok, i) => out.push((ok ? 'PASS ' : 'FAIL ') + n + 
   const swSrc = fs.readFileSync('sw.js', 'utf8'), txnSrc = fs.readFileSync('js/modules/txn.js', 'utf8');
   const b = await chromium.launch(); const p = await (await b.newContext()).newPage(); p.on('dialog', d => d.accept());
   try {
-    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(2500);
+    await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html'); await p.waitForTimeout(2500);
     const cur = /const V = 'lanka-erp-(v\d+)'/.exec(swSrc)[1];
     T('U1 badge shows the running version (= service worker version)', (await p.textContent('#appver')) === cur, await p.textContent('#appver'));
     await p.reload(); await p.waitForTimeout(1500);   /* now controlled by the service worker */

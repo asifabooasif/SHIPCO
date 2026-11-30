@@ -4,7 +4,7 @@ exports.start = async () => {
   const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('console', m => { if (m.type() === 'error' && !/ERR_NAME_NOT_RESOLVED|Failed to load resource/.test(m.text())) errs.push('CONSOLE ' + m.text()); });
   p.on('dialog', d => d.accept());
-  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
+  await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html'); await p.waitForTimeout(1500);
   await p.evaluate(async () => {
     const E = window.ERP; E.role = 'owner'; await E.initDB(); await E.reload();
     await E.newFactory('Test Factory', 'TST'); E.role = 'owner'; E.user = 'tester';

@@ -313,10 +313,12 @@
   }
   let timer = null, lastRun = 0;
   function run(notify) { if (state.busy || !E.fid) return state.findings; state.busy = true; try { scan(); if (notify !== false) notifyNew(); chip(); } finally { state.busy = false; lastRun = Date.now(); } return state.findings; }
-  function soon() { if (timer) return; const wait = Math.max(4000, 20000 - (Date.now() - lastRun)); timer = setTimeout(() => { timer = null; run(true); }, wait); }
+  /* a critical finding is re-checked 1.8 s later and shown only if it is still there: a save that is half-way through must not raise a false alarm */
+  function verifiedRun() { run(false); if (!state.findings.some(f => f.sev === 'critical')) notifyNew(); else setTimeout(() => run(true), 1800); }
+  function soon() { if (timer) return; const wait = Math.max(4000, 20000 - (Date.now() - lastRun)); timer = setTimeout(() => { timer = null; verifiedRun(); }, wait); }
   const _post = E.post;
   E.post = async function () { const r = await _post.apply(this, arguments); try { soon(); } catch (e) { } return r; };
-  setInterval(() => { if (E.fid && (!state.ran || Date.now() - lastRun > 5 * 60000)) run(true); }, 5000);
+  setInterval(() => { if (E.fid && (!state.ran || Date.now() - lastRun > 5 * 60000)) verifiedRun(); }, 5000);
   E.guardian = { run: () => run(false), scan, findings: () => state.findings, live, score, rules: () => RULES, state, TH };
 
   /* ---------- Guardian screen ---------- */

@@ -44,7 +44,7 @@ service cloud.firestore {
       allow create: if isOwner();
       allow update: if isOwner()
                     || (signedIn() && mail() == e
-                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt', 'name', 'photo']));
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt', 'name', 'photo', 'phone', 'designation', 'department', 'settings']));
       allow delete: if isOwner() && e != 'asifabooasif@gmail.com';
     }
 
