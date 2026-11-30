@@ -45,3 +45,8 @@ update-check U2 is a timing-sensitive check that fails now and then (also on v10
 ## Not tested
 Live calls to Claude / OpenAI / Gemini (no keys or network here): the failure handling is tested against simulated responses in each
 provider's documented format. If the AI still misbehaves, the chat now shows the provider's reason; send me that line.
+
+## Update badge (added after the first v106 zip)
+The red badge used to say "Update vNNN" even when the SERVER was older than the running page. It means the website's sw.js shows version NNN.
+Now: server newer -> "Update vNNN" (as before); server older -> "Server has vNNN" with the reason (incomplete upload or still deploying).
+Test U7 added to tests/update-check.js.

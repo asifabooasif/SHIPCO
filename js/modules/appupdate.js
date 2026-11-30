@@ -22,7 +22,9 @@
   const check = async () => {
     mount(); const b = badge(); if (!b) return;
     const sv = await E.serverVersion();
-    if (sv && sv !== VER) { b.textContent = '⬆ Update ' + sv; b.classList.add('d'); b.title = 'This device runs ' + VER + ' but the server has ' + sv + '. Tap to update.'; try { E.toast('A newer version (' + sv + ') is available. Tap the red badge at the top to update.', 'warning'); } catch (e) { } }
+    const num = v => parseInt(String(v).replace(/\D/g, ''), 10) || 0;
+    if (sv && num(sv) < num(VER)) { b.textContent = '⚠ Server has ' + sv; b.classList.add('d'); b.title = 'This page runs ' + VER + ' but sw.js on the server still says ' + sv + '. The upload is incomplete or still deploying: upload sw.js and every other file of ' + VER + ', wait 1-2 minutes, then tap here.'; try { E.toast('The server still has ' + sv + ' (this page is ' + VER + '). Upload sw.js and all files of ' + VER + ', wait 1-2 minutes, then tap the red badge.', 'warning'); } catch (e) { } }
+    else if (sv && sv !== VER) { b.textContent = '⬆ Update ' + sv; b.classList.add('d'); b.title = 'This device runs ' + VER + ' but the server has ' + sv + '. Tap to update.'; try { E.toast('A newer version (' + sv + ') is available. Tap the red badge at the top to update.', 'warning'); } catch (e) { } }
     else { b.textContent = VER; b.classList.remove('d'); b.title = 'You are on the newest version (' + VER + '). Tap to reload clean.'; }
   };
   document.addEventListener('DOMContentLoaded', () => setTimeout(check, 800)); if (document.readyState !== 'loading') setTimeout(check, 800);

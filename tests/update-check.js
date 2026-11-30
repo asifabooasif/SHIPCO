@@ -28,6 +28,11 @@ const out = []; const T = (n, ok, i) => out.push((ok ? 'PASS ' : 'FAIL ') + n + 
     const regs = await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), url = p.url();
     T('U5 Force update reloads clean with a fresh URL', /\?u=\d+/.test(url), url + ' caches before ' + n0 + ' regs after ' + regs);
     T('U6 badge back to the running version after the clean reload', (await p.textContent('#appver')) === cur, await p.textContent('#appver'));
+    /* the server is OLDER than the page (an incomplete upload): say so, do not call it an update */
+    fs.writeFileSync('sw.js', swSrc.replace(/lanka-erp-v\d+/g, 'lanka-erp-v1'));
+    await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(2500);
+    const t7 = await p.textContent('#appver'); T('U7 server older than the page: badge says the server is behind (not "Update")', /Server has v1/.test(t7) && !/Update/.test(t7) && await p.evaluate(() => document.getElementById('appver').classList.contains('d')), t7);
+    fs.writeFileSync('sw.js', swSrc);
   } catch (e) { T('U-ERR', false, e.message); }
   finally { fs.writeFileSync('sw.js', swSrc); fs.writeFileSync('js/modules/txn.js', txnSrc); await b.close(); }
   console.log(out.join('\n'));
