@@ -220,7 +220,7 @@ const { start } = require('./lib.js');
     const orphans = E.rows('journalEntries').filter(j => !refd.has(j.id) && !j.reversedBy && j.source !== 'reversal');
     const bySrc = {}; orphans.forEach(j => { bySrc[j.source] = (bySrc[j.source] || 0) + 1; });
     X.orphans = { bySource: bySrc, samples: orphans.filter(j => !['release', 'absorb', 'journal'].includes(j.source)).slice(0, 8).map(j => j.no + ' ' + j.source + ' ' + (j.narr || '').slice(0, 50)) };
-    const ME = today.slice(0, 8) + '30', RS = E.RS, repBad = [], repOk = [];
+    const ME = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).toISOString().slice(0, 10), RS = E.RS, repBad = [], repOk = [];
     for (const id of Object.keys(RS.R)) { try { const P = RS.params(id); P.from = today.slice(0, 8) + '01'; P.to = ME; P.asat = ME; P.preset = 'all'; P.date = ME; P.job = P.job || J1.id; RS.clear(); const m = RS.R[id].build(P, RS.R[id]); if (!m) { repOk.push(id + '(needs selection)'); continue; } const bad = (m.checks || []).filter(c => !c[0]).map(c => c[1] + ' | ' + (c[2] || '')); if (bad.length) repBad.push(id + ': ' + bad.join(' ; ')); else repOk.push(id); } catch (e) { repBad.push(id + ' ERROR ' + e.message); } }
     X.reports = { built: repOk.length, failures: repBad };
     if (repBad.length) F.push({ step: 'REPORT SUITE', msg: '', bad: repBad });

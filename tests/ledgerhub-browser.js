@@ -1,0 +1,43 @@
+/* v108: real-browser test of the Ledger Hub customer / supplier / employee ledgers. Needs: python3 -m http.server 8765 */
+const L = require('./lib');
+(async () => {
+  const { b, p, errs, ev } = await L.start(); let fails = 0;
+  const ok = (c, t) => { console.log((c ? 'PASS ' : 'FAIL ') + t); if (!c) fails++; };
+  await ev(async () => {
+    const E = window.ERP, mk = async (name, type, code) => E.save('parties', { name, type, code, phone: '', addr: '', limit: 0, days: 0, active: true });
+    const c = await mk('Browser Test Customer', 'Customer', 'PTY-9001'), s = await mk('Browser Test Supplier', 'Supplier', 'PTY-9002'); await mk('Silent Customer No Entries', 'Customer', 'PTY-9003');
+    await E.save('employees', { code: 'EMP-9001', name: 'Browser Test Employee', active: true });
+    const d = E.today(); let no = await E.next('INV');
+    await E.postThen({ date: d, ref: no, narr: 'Opening balance · Browser Test Customer', source: 'opening', lines: [{ acc: '1200', dr: 500000 }, { acc: '3200', cr: 500000 }] }, async je => { await E.save('invoices', { no, date: d, partyId: c.id, dnIds: [], gross: 500000, disc: 0, total: 500000, paid: 0, jeId: je.id, cancelled: false, opening: true, ref: '' }); });
+    no = await E.next('PUR');
+    await E.postThen({ date: d, ref: no, narr: 'Opening balance · Browser Test Supplier', source: 'opening', lines: [{ acc: '3200', dr: 120000 }, { acc: '2000', cr: 120000 }] }, async je => { await E.save('purchases', { no, date: d, partyId: s.id, invNo: 'Opening', lines: [], total: 120000, paid: 0, jeId: je.id, cancelled: false, opening: true }); });
+    window.__h = () => location.hash;
+  });
+  const typeIn = (sel, v) => ev(([s, v]) => { const i = document.querySelector(s); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }, [sel, v]);
+  const go = async h => { await ev(h => { location.hash = h; }, h); await p.waitForTimeout(500); };
+  await go('ledgers');
+  let txt = await p.innerText('#main, main, body');
+  ok(/Browser Test Customer/.test(txt) && /Browser Test Supplier/.test(txt) && /Browser Test Employee/.test(txt), 'All Ledgers lists the customer, supplier and employee');
+  ok(/Silent Customer No Entries/.test(txt), 'a customer with no entries is listed');
+  await typeIn('[data-f="lh.q"]', 'browser test cust'); await p.waitForTimeout(300);
+  txt = await p.innerText('#lhl');
+  ok(/Browser Test Customer/.test(txt) && !/Browser Test Supplier/.test(txt), 'typing a customer name in All Ledgers finds only that customer');
+  ok(/5,000\.00 Dr/.test(txt), 'customer closing balance shown as 5,000.00 Dr');
+  await typeIn('[data-f="lh.q"]', ''); await p.waitForTimeout(200);
+  txt = await p.innerText('#lhl'); ok(/agree|Customer ledgers/.test(txt) && !/✖/.test(txt), 'control-account reconciliation shows on All Ledgers with no failures');
+  await go('ledgerbook');
+  await p.waitForSelector('[data-f="lh.lq"]'); await p.waitForTimeout(800);
+  await typeIn('[data-f="lh.lq"]', 'browser test cust'); await p.waitForFunction(() => /Browser Test Customer/.test((document.getElementById('lhres') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
+  const res = await p.innerText('#lhres');   ok(/Browser Test Customer/.test(res) && /Customers \(receivables\)/.test(res), 'Ledger page: typing a customer name lists matching ledgers');
+  await ev(() => document.querySelector('#lhres [data-a="lhOpen"]').click()); await p.waitForTimeout(500);
+  txt = await p.innerText('#lhb'); ok(/Opening balance/.test(txt) && /5,000\.00 Dr/.test(txt) && /agrees with this customer/.test(txt), 'clicking it opens the customer ledger with opening balance, 5,000.00 Dr and a proof line');
+  await typeIn('[data-f="lh.lq"]', 'browser test supp'); await p.waitForFunction(() => /Browser Test Supplier/.test((document.getElementById('lhres') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
+  await ev(() => document.querySelector('#lhres [data-a="lhOpen"]').click()); await p.waitForTimeout(500);
+  txt = await p.innerText('#lhb'); ok(/1,200\.00 Cr/.test(txt), 'supplier ledger shows 1,200.00 Cr (we owe)');
+  await go('bookscheck'); txt = await p.innerText('main, #main, body');
+  ok(/Customer ledgers/.test(txt) && /Supplier ledgers/.test(txt) && !/✖/.test(txt), 'Books Check: sub-ledgers agree with control accounts and no check fails');
+  await go('vouchers'); await typeIn('[data-f="lh.vq"]', 'browser test'); await p.waitForTimeout(300);
+  txt = await p.innerText('#lhv'); ok(/2 entries|2 entry|entr/.test(txt) && /Browser Test/.test(txt), 'voucher register search by customer / supplier name finds their entries');
+  ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close(); process.exit(fails ? 1 : 0);
+})().catch(e => { console.log('ERR', e.stack); process.exit(1); });

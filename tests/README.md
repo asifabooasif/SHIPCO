@@ -28,3 +28,6 @@ Run: serve the folder (python3 -m http.server 8765) then `node tests/<name>.js`.
 - agent-pro-suite.js (v105): the AI agent with SIMULATED providers (no network): every tool against independent ledger maths, Claude/OpenAI/Gemini request and reply formats, the multi-step loop and its 7-step cap, memory, usage, errors (bad key, rate limit, offline, unreadable reply), hidden sections and view-only roles, the prefilled expense draft (nothing posted), markdown safety, offline fallback, voice, settings dialog. It cannot judge real model quality; try it with your own key.
 - agent-ultra-suite.js (v106): every way a provider can return nothing (Claude/OpenAI/Gemini), the seven new tools against the November data,
   offline report/how-to answers, the full agent loop and profile filtering. Run with PORT=<port> node tests/agent-ultra-suite.js
+
+## v108
+- ledgerhub-suite.js (node only, 38 checks) and ledgerhub-browser.js (needs the local server, 11 checks): customer / supplier / employee ledgers, search, control proofs.
